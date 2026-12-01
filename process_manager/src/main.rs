@@ -8,6 +8,43 @@ fn main() {
 
     match args.get(1).map(String::as_str) {
 
+        // Команда для установки зависимостей npm
+        Some("npm_i") => {
+            let frontend_path = args.get(2).expect("Frontend path is required");
+            let backend_path = args.get(3).expect("Backend path is required");
+
+            let mut frontend_npm_install_command = Command::new("powershell.exe")
+                .args([
+                    "-Command",
+                    "npm install"
+                ])
+                .current_dir(frontend_path)
+                .spawn()
+                .expect("Failed to run npm install");
+
+            let mut backend_npm_install_command = Command::new("powershell.exe")
+                     .args([
+                    "-Command",
+                    "npm install"
+                ])
+                .current_dir(backend_path)
+                .spawn()
+                .expect("Failed to run npm install");        
+                
+            let frontend_status = frontend_npm_install_command.wait().expect("Failed to wait for npm install");
+            let backend_status = backend_npm_install_command.wait().expect("Failed to wait for npm install");
+
+            println!("Frontend npm install status: {}", frontend_status);
+            println!("Backend npm install status: {}", backend_status);
+
+            if frontend_status.success() && backend_status.success() {
+                println!("Npm install completed successfully");
+            } else {
+                println!("Npm install failed");
+            }
+        }
+
+        // Команда для запуска локального сервера
         Some("start") => {
 
             let frontend_path = args.get(2)
@@ -84,6 +121,7 @@ fn main() {
             std::mem::forget(backend_tunnel);
         }
 
+        // Команда для завершения процесса
         Some("kill") => {
             let pid: u32 = args[2]
                 .parse()
