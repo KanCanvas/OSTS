@@ -2,6 +2,7 @@ use std::process::Command;
 
 mod process;
 mod save_pid;
+mod check_process;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -199,6 +200,18 @@ fn main() {
                 .expect("Invalid PID");
 
             process::kill_process(pid);
+        }
+
+        Some("check_process") => {
+            let pid: u32 = args[2]
+                .parse()
+                .expect("Invalid PID");
+
+            let saved_start_time_process: u64 = args[3]
+                .parse()
+                .expect("Invalid saved_start_time_process");
+            
+            check_process::check_process(pid, saved_start_time_process);
         }
 
         _ => {
