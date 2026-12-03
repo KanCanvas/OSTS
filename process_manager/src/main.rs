@@ -44,7 +44,7 @@ fn main() {
             }
         }
 
-        // Команда для запуска локального сервера
+        // Команда для запуска локального сервера выполнявщией на среде операционной системы Windows
         Some("start") => {
 
             let frontend_path = args.get(2)
@@ -111,6 +111,77 @@ fn main() {
                         .args([
                             "-NoExit",
                             "-Command",
+                            &format!("ngrok http {}", backend_port)
+                        ])
+                        .spawn()
+                        .expect("Failed to start backend ngrok");
+
+            save_pid::save_pid(backend_tunnel.id());
+
+            std::mem::forget(backend_tunnel);
+        }
+
+        // Команда для запуска локального сервера выполнявщией на среде операционной системы Mac
+        Some("startOCMac") => {
+            let frontend_path = args.get(2)
+                .expect("Frontend path is required");
+
+            let frontend_port = args.get(3)
+                .expect("Frontend port is required");
+
+            let backend_path = args.get(4)
+                .expect("Backend path is required");
+
+            let backend_port = args.get(5)
+                .expect("Backend port is required");
+
+            let frontend_server = Command::new("zsh")
+                .args([
+                    "-c",
+                    "npm run dev"
+                ])
+                .current_dir(frontend_path)
+                .spawn()
+                .expect("Filed to start Zsh");
+
+            println!("Zsh PID: {}", frontend_server.id());
+
+            let pid = frontend_server.id();
+
+            save_pid::save_pid(pid);
+
+            std::mem::forget(frontend_server);
+
+            let backend_server = Command::new("zsh")
+                    .args([
+                        "-c",
+                        "npm run dev"
+                    ])
+                    .current_dir(backend_path)
+                    .spawn()
+                    .expect("Filed to start Zhs");
+
+            save_pid::save_pid(backend_server.id());
+
+            std::mem::forget(backend_server);
+
+            let frontend_tunnel = Command::new("zsh")
+                    .args([
+                        "-c",
+                        &format!("ngrok http {}", frontend_port)
+                    ])
+                    .spawn()
+                    .expect("Failed to start frontend ngrok");
+
+            let ngrok_pid = frontend_tunnel.id();
+            
+            save_pid::save_pid(ngrok_pid);
+
+            std::mem::forget(frontend_tunnel);
+
+            let backend_tunnel = Command::new("zsh")
+                        .args([
+                            "-c",
                             &format!("ngrok http {}", backend_port)
                         ])
                         .spawn()
