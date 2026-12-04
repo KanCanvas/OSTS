@@ -3,6 +3,7 @@ use std::process::Command;
 mod process;
 mod save_pid;
 mod check_process;
+mod check_process_without_completing_program;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -61,7 +62,7 @@ fn main() {
                 .expect("Backend port is required");
             
 
-            let frontend_server = Command::new("powershell.exe")
+            let mut frontend_server = Command::new("powershell.exe")
                 .args([
                     "-NoExit",
                     "-Command",
@@ -77,9 +78,7 @@ fn main() {
 
             save_pid::save_pid(pid);
 
-            std::mem::forget(frontend_server);
-
-            let backend_server = Command::new("powershell.exe")
+            let mut backend_server = Command::new("powershell.exe")
                     .args([
                         "-NoExit",
                         "-Command",
@@ -91,9 +90,7 @@ fn main() {
 
             save_pid::save_pid(backend_server.id());
 
-            std::mem::forget(backend_server);
-
-            let frontend_tunnel = Command::new("powershell.exe")
+            let mut frontend_tunnel = Command::new("powershell.exe")
                     .args([
                         "-NoExit",
                         "-Command",
@@ -106,9 +103,7 @@ fn main() {
             
             save_pid::save_pid(ngrok_pid);
 
-            std::mem::forget(frontend_tunnel);
-
-            let backend_tunnel = Command::new("powershell.exe")
+            let mut backend_tunnel = Command::new("powershell.exe")
                         .args([
                             "-NoExit",
                             "-Command",
@@ -119,6 +114,12 @@ fn main() {
 
             save_pid::save_pid(backend_tunnel.id());
 
+            // Функция проверки работоспособности процесса не завершивщегося программы Unit
+            check_process_without_completing_program::check_process_without_completing_program(&mut frontend_server, &mut backend_server, &mut frontend_tunnel, &mut backend_tunnel);
+
+            std::mem::forget(frontend_server);
+            std::mem::forget(backend_server);
+            std::mem::forget(frontend_tunnel);
             std::mem::forget(backend_tunnel);
         }
 
@@ -202,6 +203,7 @@ fn main() {
             process::kill_process(pid);
         }
 
+        // Команды проверки работоспособности процесса 
         Some("check_process") => {
             let pid: u32 = args[2]
                 .parse()
