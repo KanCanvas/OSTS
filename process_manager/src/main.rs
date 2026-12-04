@@ -115,7 +115,12 @@ fn main() {
             save_pid::save_pid(backend_tunnel.id());
 
             // Функция проверки работоспособности процесса не завершивщегося программы Unit
-            check_process_without_completing_program::check_process_without_completing_program(&mut frontend_server, &mut backend_server, &mut frontend_tunnel, &mut backend_tunnel);
+            let status = check_process_without_completing_program::check_process_without_completing_program(&mut frontend_server, &mut backend_server, &mut frontend_tunnel, &mut backend_tunnel);
+
+            println!("{}", status.frontend_server);
+            println!("{}", status.backend_server);
+            println!("{}", status.frontend_tunnel);
+            println!("{}", status.backend_tunnel);
 
             std::mem::forget(frontend_server);
             std::mem::forget(backend_server);

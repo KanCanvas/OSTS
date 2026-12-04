@@ -1,60 +1,50 @@
 use std::process::Child;
 
-// Функция проверки работоспособности процесса не завершивщегося программы Unit
-pub fn check_process_without_completing_program(frontend_server: &mut Child, backend_server: &mut Child, frontend_tunnel: &mut Child, backend_tunnel: &mut Child) {
-    match frontend_server.try_wait() {
-        Ok(Some(status)) => {
-            println!("Процесс завершился: {}", status);
-        }
-    
-        Ok(None) => {
-            println!("Процесс ещё работает");
-        }
-    
-        Err(error) => {
-            println!("Ошибка: {}", error);
-        }
-    }
+pub struct ProcessStatus {
+    pub frontend_server: bool,
+    pub backend_server: bool,
+    pub frontend_tunnel: bool,
+    pub backend_tunnel: bool,
+}
 
-    match backend_server.try_wait() {
-        Ok(Some(status)) => {
-            println!("Процесс завершился: {}", status);
-        }
+// Функция проверки работоспособности процесса не завершивщейся программы Unit
+pub fn check_process_without_completing_program(frontend_server: &mut Child, backend_server: &mut Child, frontend_tunnel: &mut Child, backend_tunnel: &mut Child) -> ProcessStatus {
+    let forntend_server_status = match frontend_server.try_wait() {
+        Ok(Some(status)) => false,
+        
+        Ok(None) => true,
     
-        Ok(None) => {
-            println!("Процесс ещё работает");
-        }
-    
-        Err(error) => {
-            println!("Ошибка: {}", error);
-        }
-    }
+        Err(error) => false,
+    };
 
-    match frontend_tunnel.try_wait() {
-        Ok(Some(status)) => {
-            println!("Процесс завершился: {}", status);
-        }
+    let backend_server_status = match backend_server.try_wait() {
+        Ok(Some(status)) => false,
     
-        Ok(None) => {
-            println!("Процесс ещё работает");
-        }
+        Ok(None) => true,
     
-        Err(error) => {
-            println!("Ошибка: {}", error);
-        }
-    }
+        Err(error) => false,
+    };
 
-    match backend_tunnel.try_wait() {
-        Ok(Some(status)) => {
-            println!("Процесс завершился: {}", status);
-        }
+    let forntend_tunnel_status = match frontend_tunnel.try_wait() {
+        Ok(Some(status)) => false,
     
-        Ok(None) => {
-            println!("Процесс ещё работает");
-        }
+        Ok(None) => true,
     
-        Err(error) => {
-            println!("Ошибка: {}", error);
-        }
+        Err(error) => false,
+    };
+
+    let backend_tunnel_status = match backend_tunnel.try_wait() {
+        Ok(Some(status)) => false,
+    
+        Ok(None) => true,
+    
+        Err(error) => false,
+    };
+
+    ProcessStatus {
+        frontend_server: forntend_server_status,
+        backend_server: backend_server_status,
+        frontend_tunnel: forntend_tunnel_status,
+        backend_tunnel: backend_tunnel_status,
     }
 }
