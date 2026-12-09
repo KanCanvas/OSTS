@@ -4,6 +4,8 @@ mod process;
 mod save_pid;
 mod check_process;
 mod check_process_without_completing_program;
+mod examinationOS;
+
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -219,6 +221,12 @@ fn main() {
                 .expect("Invalid saved_start_time_process");
             
             check_process::check_process(pid, saved_start_time_process);
+        }
+
+        Some("EximinationOS") => {
+            let statusOS = examinationOS::examinationOS();
+
+            println!("{}", statusOS.checkOS);
         }
 
         _ => {
