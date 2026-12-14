@@ -1,4 +1,6 @@
 use std::process::Command;
+use std::process::Stdio;
+use std::io::{BufRead, BufReader};
 
 mod process;
 mod save_pid;
@@ -241,10 +243,44 @@ fn main() {
             check_process::check_process(pid, saved_start_time_process);
         }
 
+
+        // Команда проверки операционной системы после запуска программы .exe или .sh
         Some("EximinationOS") => {
             let statusOS = examinationOS::examinationOS();
 
             println!("{}", statusOS.checkOS);
+        }
+
+        // Создание Expo GO в проекте React Native
+        Some("startExpoGo") => {
+            let frontend_path = args.get(2)
+                .expect("Frontend path is required");
+
+            let mut frontend_server = Command::new("powershell.exe")
+                .args([
+                    "-NoLogo",
+                    "-Command",
+                    "npx install-expo-modules@latest; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npx expo install; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npx expo start",
+                ])
+                .current_dir(frontend_path)
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped())
+                .spawn()
+                .expect("Failed to start PowerShell");
+
+            println!("PowerShell PID: {}", frontend_server.id());
+
+            let stdout = frontend_server.stdout.take().unwrap();
+
+            for line in BufReader::new(stdout).lines() {
+                match line {
+                    Ok(data) => println!("{}", data),
+                    Err(e) => println!("Error: {}", e),
+                }
+            }
+            let status = frontend_server.wait().unwrap();
+
+            println!("PowerShell finished: {}", status);
         }
 
         _ => {
