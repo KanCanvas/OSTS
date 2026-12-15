@@ -251,7 +251,7 @@ fn main() {
             println!("{}", statusOS.checkOS);
         }
 
-        // Создание Expo GO в проекте React Native
+        // Создание Expo GO в созданном проекте React Native
         Some("startExpoGo") => {
             let frontend_path = args.get(2)
                 .expect("Frontend path is required");
@@ -279,6 +279,69 @@ fn main() {
                 }
             }
             let status = frontend_server.wait().unwrap();
+
+            println!("PowerShell finished: {}", status);
+        }
+
+        // Создание с нуля проекта в связке React Native и Expo GO
+        Some("createProject_ReactNative_ExpoGo") => {
+            let frontend_path = args.get(2)
+                .expect("Frontend path is required");
+
+            let mut frontend_server = Command::new("powershell.exe")
+                .args([
+                    "-NoLogo",
+                    "-Command",
+                    "npx create-expo-app@latest . --template blank; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npx expo start",
+                ])
+                .current_dir(frontend_path)
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped())
+                .spawn()
+                .expect("Failed to start PowerShell");
+
+            println!("PowerShell PID: {}", frontend_server.id());
+            let stdout = frontend_server.stdout.take().unwrap();
+
+            for line in BufReader::new(stdout).lines() {
+                match line {
+                    Ok(data) => println!("{}", data),
+                    Err(e) => println!("Error: {}", e),
+                }
+            }
+            let status = frontend_server.wait().unwrap();
+
+            println!("PowerShell finished: {}", status);
+        }
+
+        // Поднятие туннеля на Expo GO проекта на React Native
+        Some("startTunnelExpoGo") => {
+            let frontend_path = args.get(2)
+                .expect("Frontend path is required");
+
+            let mut frontend_tunnel = Command::new("powershell.exe")
+                .args([
+                    "-NoLogo",
+                    "-Command",
+                    "npx expo start --tunnel",
+                ])
+                .current_dir(frontend_path)
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped())
+                .spawn()
+                .expect("Failed to start PowerShell");
+
+            println!("PowerShell PID: {}", frontend_tunnel.id());
+
+            let stdout = frontend_tunnel.stdout.take().unwrap();
+
+            for line in BufReader::new(stdout).lines() {
+                match line {
+                    Ok(data) => println!("{}", data),
+                    Err(e) => println!("Error: {}", e),
+                }
+            }
+            let status = frontend_tunnel.wait().unwrap();
 
             println!("PowerShell finished: {}", status);
         }
