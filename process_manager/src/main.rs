@@ -333,11 +333,20 @@ fn main() {
 
             println!("PowerShell PID: {}", frontend_tunnel.id());
 
+            struct Process {
+                data: String,
+            };
+
             let stdout = frontend_tunnel.stdout.take().unwrap();
 
             for line in BufReader::new(stdout).lines() {
                 match line {
-                    Ok(data) => println!("{}", data),
+                    Ok(data) => {
+                        let process = Process {
+                            data: data
+                        };
+                        println!("{}", process.data);
+                    },
                     Err(e) => println!("Error: {}", e),
                 }
             }
